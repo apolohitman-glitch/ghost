@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ "main" ]   # executa quando fizer push na branch main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Instalar Cordova
+        run: npm install -g cordova
+
+      - name: Criar projeto Cordova e gerar APK
+        run: |
+          cordova create meuapp com.exemplo.meuapp "Meu App"
+          rm -rf meuapp/www/*
+          cp -r * meuapp/www/
+          cd meuapp
+          cordova platform add android
+          cordova build android
+
+      - name: Salvar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: meuapp/platforms/android/app/build/outputs/apk/debug/app-debug.apk
